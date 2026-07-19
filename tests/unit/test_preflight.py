@@ -49,3 +49,13 @@ def test_management_network_conflict_fails() -> None:
     assert any(
         c.status is CheckStatus.FAIL and "conflict" in c.message.lower() for c in result.checks
     )
+
+
+def test_occupied_common_lab_port_is_reported_as_warning() -> None:
+    facts = replace(healthy_facts(), occupied_ports=(53,))
+    result = run_preflight(
+        facts,
+        lab="realms-micro",
+        management_cidr="192.168.56.0/24",
+    )
+    assert any(c.status is CheckStatus.WARNING and "53" in c.message for c in result.checks)

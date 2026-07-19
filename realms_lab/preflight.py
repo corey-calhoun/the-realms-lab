@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+from contextlib import suppress
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -40,6 +41,7 @@ class HostFacts:
     virtualization: bool
     commands: dict[str, str | None]
     host_networks: tuple[str, ...]
+    occupied_ports: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,6 +109,11 @@ def gather_host_facts(root: Path) -> HostFacts:
                     )
                 except ValueError:
                     continue
+    occupied_ports: set[int] = set()
+    with suppress(psutil.AccessDenied, OSError):
+        for connection in psutil.net_connections(kind="inet"):
+            if connection.laddr and connection.laddr.port in {22, 53, 67, 80, 445}:
+                occupied_ports.add(connection.laddr.port)
     return HostFacts(
         os_name=platform.system(),
         architecture=platform.machine().lower(),
@@ -121,6 +128,7 @@ def gather_host_facts(root: Path) -> HostFacts:
             "ansible-playbook": _command_version("ansible-playbook", "--version"),
         },
         host_networks=tuple(sorted(networks)),
+        occupied_ports=tuple(sorted(occupied_ports)),
     )
 
 
@@ -215,6 +223,17 @@ def run_preflight(facts: HostFacts, lab: str, management_cidr: str) -> Preflight
         )
     else:
         checks.append(Check(CheckStatus.PASS, f"Management range {management} is available"))
+
+    if facts.occupied_ports:
+        ports = ", ".join(str(port) for port in facts.occupied_ports)
+        checks.append(
+            Check(
+                CheckStatus.WARNING,
+                f"Host already uses common lab ports: {ports}; verify services bind only to host IPs",
+            )
+        )
+    else:
+        checks.append(Check(CheckStatus.PASS, "No common lab service ports conflict on the host"))
 
     checks.append(
         Check(CheckStatus.PASS, f"Python {platform.python_version()} detected at {sys.executable}")

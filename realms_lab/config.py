@@ -60,6 +60,9 @@ def load_project_config(
     root: Path, lab: str, provider: str, override: Path | None = None
 ) -> dict[str, Any]:
     """Load project, lab, provider, ignored-local, and explicit override files."""
+    # Local import avoids a module cycle because schemas reports ConfigError.
+    from .schemas import validate_document
+
     if lab not in {"realms-micro", "realms-light"}:
         raise ConfigError(f"Unknown lab: {lab}")
     if provider != "virtualbox":
@@ -79,10 +82,31 @@ def load_project_config(
     ]
     merged: dict[str, Any] = {}
     for path in paths:
-        merged = deep_merge(merged, load_yaml(path))
+        document = load_yaml(path)
+        if path == root / f"labs/{lab}/lab.yml":
+            validate_document("lab", document, root)
+        elif path == root / f"labs/{lab}/inventory.yml":
+            validate_document("inventory", document, root)
+        elif path == root / "config/users.yml":
+            validate_document("users", document, root)
+        merged = deep_merge(merged, document)
     local = root / ".local/classroom.yml"
     if local.is_file():
         merged = deep_merge(merged, load_yaml(local))
     if override is not None:
         merged = deep_merge(merged, load_yaml(override))
+    plan = merged.get("network_plan", {})
+    topology_networks = {
+        "management": plan.get("management"),
+        "wan_transit": plan.get("wan_transit"),
+    }
+    for region_name, region in plan.get("regions", {}).items():
+        if not isinstance(region, dict):
+            continue
+        for network_name, cidr in region.items():
+            if network_name not in {"summary", "future", "restricted"}:
+                topology_networks[f"{region_name}.{network_name}"] = cidr
+    validate_networks(
+        {name: cidr for name, cidr in topology_networks.items() if isinstance(cidr, str)}
+    )
     return merged

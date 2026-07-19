@@ -7,7 +7,21 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .deploy import DeploymentError, deploy
 from .initializer import initialize
+from .lifecycle import (
+    ConfirmationError,
+    destroy,
+    isolate,
+    lifecycle_command,
+    require_confirmation,
+    reset,
+)
+from .logging_utils import configure_logging
+from .paths import RuntimePaths
+from .preflight import gather_host_facts, render_preflight, run_preflight
+from .process import CommandError, CommandRunner
+from .validation import ValidationStatus, render_validation, validate_lab
 
 LABS = ("realms-micro", "realms-light")
 PROVIDERS = ("virtualbox",)
@@ -78,7 +92,88 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{action} local configuration: {result.override_path}")
         print("Local runtime directories are ignored by Git.")
         return 0
-    print(f"Command '{args.command}' is not implemented in this phase.", file=sys.stderr)
+    if args.command == "preflight":
+        result = run_preflight(
+            gather_host_facts(root),
+            lab=args.lab,
+            management_cidr="192.168.56.0/24",
+        )
+        print(render_preflight(result))
+        if result.failures:
+            print("Resolve FAIL results before deployment.", file=sys.stderr)
+            return 1
+        if result.warnings and not args.force:
+            print("Review warnings or rerun with --force to accept noncritical warnings.")
+        return 0
+    paths = RuntimePaths(root)
+    paths.ensure()
+    log_path = configure_logging(paths.logs, args.command, args.verbose)
+    runner = CommandRunner(log_path)
+    try:
+        if args.command == "deploy":
+            summary = deploy(
+                root,
+                lab=args.lab,
+                provider=args.provider,
+                mode=args.mode,
+                override=args.config,
+                force=args.force,
+                resume=args.resume,
+                verbose=args.verbose,
+            )
+            print(summary.read_text(encoding="utf-8"))
+            print(f"Protect credentials: {paths.credentials}")
+            return 0
+        if args.command in {"status", "start", "stop", "restart"}:
+            print(lifecycle_command(root, args.command, runner))
+            return 0
+        if args.command in {"snapshot", "restore"}:
+            if args.command == "restore":
+                require_confirmation(
+                    "restore",
+                    force=args.force,
+                    non_interactive=args.non_interactive,
+                )
+            print(lifecycle_command(root, args.command, runner, args.name))
+            return 0
+        if args.command == "credentials":
+            if not paths.credentials.is_file():
+                print("Credential file is missing. Deploy the lab first.", file=sys.stderr)
+                return 1
+            print(f"Credentials are stored at: {paths.credentials}")
+            print("WARNING: Protect this file. It grants access to lab systems.")
+            return 0
+        if args.command == "validate":
+            checks = validate_lab(root, runner, args.category)
+            print(
+                render_validation(
+                    checks,
+                    json_output=args.json,
+                    student=args.student_report,
+                )
+            )
+            return 1 if any(check.status is ValidationStatus.FAIL for check in checks) else 0
+        if args.command == "destroy":
+            destroy(root, runner, force=args.force, non_interactive=args.non_interactive)
+            print(
+                "Lab VMs destroyed. Local credentials and logs remain until removed "
+                "by the instructor."
+            )
+            return 0
+        if args.command == "reset":
+            reset(root, runner, force=args.force, non_interactive=args.non_interactive)
+            print("Lab reprovisioning completed.")
+            return 0
+        if args.command == "isolate":
+            print("WARNING: outbound NAT will be disabled for every lab VM.")
+            isolate(root, runner, force=args.force, non_interactive=args.non_interactive)
+            print("NAT disabled. Internal and host-only adapters were preserved.")
+            return 0
+    except (DeploymentError, CommandError, ConfirmationError, OSError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        print(f"Log: {log_path}", file=sys.stderr)
+        return 1
+    parser.error(f"Unsupported command: {args.command}")
     return 2
 
 
