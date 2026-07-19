@@ -1,0 +1,8 @@
+providers:
+  virtualbox:
+    enabled: true
+    minimum_version: "7.0"
+    lifecycle: vagrant
+    vagrantfile: providers/virtualbox/Vagrantfile
+    bridged_networking: false
+    forwarded_ports: false

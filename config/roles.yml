@@ -1,0 +1,29 @@
+roles:
+  regional_admin:
+    sudo: true
+    ssh: true
+    description: Administrator limited to a region.
+  employee:
+    sudo: false
+    ssh: true
+    description: Standard regional employee.
+  contractor:
+    sudo: false
+    ssh: false
+    description: Time-limited contractor account.
+  guest:
+    sudo: false
+    ssh: false
+    description: Restricted guest account.
+  it_admin:
+    sudo: true
+    ssh: true
+    description: Cross-region infrastructure administrator.
+  analyst:
+    sudo: false
+    ssh: true
+    description: Monitoring and log-analysis user.
+  service_account:
+    sudo: false
+    ssh: false
+    description: Non-interactive application identity.

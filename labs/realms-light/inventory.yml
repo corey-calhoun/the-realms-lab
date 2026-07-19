@@ -1,0 +1,7 @@
+machines:
+  realms-router: {role: router, region: core, memory_mib: 768, cpus: 1, management_ip: 192.168.56.20}
+  minas-core: {role: core_services, region: minas_tirith, memory_mib: 1280, cpus: 1, management_ip: 192.168.56.21}
+  minas-services: {role: services, region: minas_tirith, memory_mib: 1024, cpus: 1, management_ip: 192.168.56.22}
+  shire-server: {role: branch_services, region: shire, memory_mib: 896, cpus: 1, management_ip: 192.168.56.23}
+  rohan-server: {role: branch_services, region: rohan, memory_mib: 896, cpus: 1, management_ip: 192.168.56.24}
+  watchtower-server: {role: monitoring, region: watchtower, memory_mib: 1792, cpus: 2, management_ip: 192.168.56.25}

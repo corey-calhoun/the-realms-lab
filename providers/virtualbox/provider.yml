@@ -1,0 +1,12 @@
+provider:
+  id: virtualbox
+  minimum_version: "7.0"
+  vagrantfile: providers/virtualbox/Vagrantfile
+  adapter_policy:
+    adapter1: nat
+    adapter2: hostonly
+    remaining: intnet
+    bridged: forbidden
+    forwarded_ports: forbidden
+  deterministic_names: true
+  deterministic_macs: true

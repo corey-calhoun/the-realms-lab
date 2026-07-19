@@ -1,0 +1,53 @@
+lab:
+  id: realms-micro
+  name: Realms Micro
+  status: supported
+  provider: virtualbox
+  regions: [minas_tirith, shire]
+  resources:
+    minimum_host_ram_gib: 8
+    minimum_free_disk_gib: 100
+    minimum_cpu_cores: 4
+    estimated_vm_ram_mib: 2304
+    estimated_disk_gib: 55
+  box:
+    name: bento/ubuntu-24.04
+    version: null
+    estimated_download_gib: 1.2
+  tasks:
+    build:
+      addressing: {automated: false, student_required: true}
+      hostnames: {automated: false, student_required: true}
+      routing: {automated: false, student_required: true}
+      dns: {automated: false, student_required: true}
+      dhcp: {automated: false, student_required: true}
+      firewall: {automated: false, student_required: true}
+      file_shares: {automated: false, student_required: true}
+      users: {automated: true, student_required: false}
+      permissions: {automated: false, student_required: true}
+      connectivity: {automated: false, student_required: true}
+      documentation: {automated: false, student_required: true}
+    guided:
+      addressing: {automated: true, student_required: false}
+      hostnames: {automated: true, student_required: false}
+      routing: {automated: true, student_required: false}
+      dns: {automated: false, student_required: true}
+      dhcp: {automated: false, student_required: true}
+      firewall: {automated: true, student_required: false}
+      file_shares: {automated: true, student_required: false}
+      users: {automated: true, student_required: false}
+      permissions: {automated: false, student_required: true}
+      connectivity: {automated: false, student_required: true}
+      documentation: {automated: false, student_required: true}
+    complete:
+      addressing: {automated: true, student_required: false}
+      hostnames: {automated: true, student_required: false}
+      routing: {automated: true, student_required: false}
+      dns: {automated: true, student_required: false}
+      dhcp: {automated: true, student_required: false}
+      firewall: {automated: true, student_required: false}
+      file_shares: {automated: true, student_required: false}
+      users: {automated: true, student_required: false}
+      permissions: {automated: true, student_required: false}
+      connectivity: {automated: true, student_required: false}
+      documentation: {automated: false, student_required: true}

@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -x "$ROOT/.venv/bin/python" ]; then
+  PYTHON="$ROOT/.venv/bin/python"
+elif command -v python3 >/dev/null 2>&1; then
+  PYTHON=python3
+else
+  echo "ERROR: Python 3.11 or newer is required. See docs/installation/linux.md." >&2
+  exit 127
+fi
+exec "$PYTHON" -m realms_lab "$@"

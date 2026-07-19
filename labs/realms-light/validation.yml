@@ -1,0 +1,3 @@
+validation:
+  networking:
+    - {id: light-preview, kind: implementation_gate, status: incomplete, message: Hardware deployment testing is pending.}

@@ -1,0 +1,7 @@
+# Copy is generated at .local/classroom.yml by `realms init` and ignored by Git.
+classroom:
+  name: "Example classroom"
+  # Set only in .local/classroom.yml. Null means generate unique secure passwords.
+  predictable_password: null
+  allow_predictable_passwords: false
+  tasks: {}
