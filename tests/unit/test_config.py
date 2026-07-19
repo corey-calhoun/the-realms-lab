@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from realms_lab.config import ConfigError, deep_merge, load_yaml, validate_networks
+from realms_lab.config import ConfigError, deep_merge, load_yaml, validate_macs, validate_networks
 
 
 def test_deep_merge_replaces_lists_and_merges_mappings() -> None:
@@ -27,7 +27,16 @@ def test_load_yaml_rejects_non_mapping(tmp_path: Path) -> None:
 
 def test_network_validation_rejects_overlap() -> None:
     with pytest.raises(ConfigError, match="overlap"):
-        validate_networks({"a": "10.10.0.0/16", "b": "10.10.10.0/24"})
+        validate_networks({"one": "10.10.0.0/16", "two": "10.10.10.0/24"})
+
+
+def test_duplicate_machine_mac_is_rejected() -> None:
+    machines = {
+        "one": {"nat_mac": "020000000001", "mac": "020000000002"},
+        "two": {"mac": "020000000002", "interfaces": []},
+    }
+    with pytest.raises(ConfigError, match="duplicate"):
+        validate_macs(machines)
 
 
 def test_network_validation_accepts_distinct_networks() -> None:

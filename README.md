@@ -165,7 +165,7 @@ python3 -m venv .venv
 | `./realms init` | Create ignored `.build/`, `.logs/`, `.state/`, `.local/`, and classroom override. |
 | `./realms deploy --lab realms-micro --provider virtualbox --mode complete` | Run staged deployment. Add `--resume` after correcting a failed stage. |
 | `./realms status` | Show Vagrant VM status. |
-| `./realms validate [--category networking|users|services|security]` | Run progress and service checks. |
+| `./realms validate [--category networking]` | Run progress checks; users, services, and security are also valid categories. |
 | `./realms validate --json` | Machine-readable results. |
 | `./realms validate --student-report` | Hide diagnostic answers instructors may reserve. |
 | `./realms start` / `stop` / `restart` | Control lab power state. |

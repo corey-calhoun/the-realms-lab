@@ -22,6 +22,7 @@ Vagrant.configure("2") do |config|
   machines.each do |name, machine|
     config.vm.define name do |node|
       node.vm.hostname = machine.fetch("hostname", name)
+      node.vm.base_mac = machine.fetch("nat_mac") if machine["nat_mac"]
       node.vm.network "private_network", ip: machine.fetch("management_ip"), auto_config: true
       Array(machine["interfaces"]).each do |interface|
         address = interface.fetch("address").split("/").first
@@ -35,10 +36,10 @@ Vagrant.configure("2") do |config|
         vb.cpus = Integer(machine.fetch("cpus"))
         vb.linked_clone = false
         vb.customize ["modifyvm", :id, "--description", "The Realms Lab isolated training VM"]
-        vb.customize ["modifyvm", :id, "--macaddress2", machine.fetch("mac")] if machine["mac"]
+        vb.customize ["modifyvm", :id, "--mac-address2", machine.fetch("mac")] if machine["mac"]
         Array(machine["interfaces"]).each_with_index do |interface, index|
           adapter = index + 3
-          vb.customize ["modifyvm", :id, "--macaddress#{adapter}", interface.fetch("mac")] if interface["mac"]
+          vb.customize ["modifyvm", :id, "--mac-address#{adapter}", interface.fetch("mac")] if interface["mac"]
         end
       end
     end

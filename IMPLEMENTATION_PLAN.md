@@ -83,6 +83,7 @@ Mappings deep-merge; lists replace rather than append to avoid duplicate machine
 **Files:** create `pyproject.toml`, `requirements.txt`, `.gitignore`, `.editorconfig`, `.yamllint`, package directories, test directories, runtime directory documentation, and executable launchers.
 
 **Steps:**
+
 1. Add tests asserting generated credential/state/build paths are ignored and rooted inside the repository.
 2. Run the targeted test and confirm failure before package code exists.
 3. Add minimal package/path helpers and ignore rules.

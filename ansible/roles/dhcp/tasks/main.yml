@@ -1,13 +1,32 @@
 ---
+- name: Calculate configurable DHCP addresses
+  ansible.builtin.set_fact:
+    realms_minas_dhcp_start: >-
+      {{ realms_network_plan.regions.minas_tirith.primary
+      | regex_replace('0/24$', '100') }}
+    realms_minas_dhcp_end: >-
+      {{ realms_network_plan.regions.minas_tirith.primary
+      | regex_replace('0/24$', '199') }}
+    realms_shire_dhcp_start: >-
+      {{ realms_network_plan.regions.shire.users
+      | regex_replace('0/24$', '100') }}
+    realms_shire_dhcp_end: >-
+      {{ realms_network_plan.regions.shire.users
+      | regex_replace('0/24$', '199') }}
+    realms_minas_router: >-
+      {{ realms_machines['realms-router'].interfaces[0].address.split('/')[0] }}
+    realms_shire_router: >-
+      {{ realms_machines['realms-router'].interfaces[1].address.split('/')[0] }}
+
 - name: Install documented DHCP scopes
   ansible.builtin.copy:
     dest: /etc/dnsmasq.d/realms-dhcp.conf
     mode: "0644"
     content: |
       # Infrastructure VMs use static addresses. These pools serve student clients.
-      dhcp-range=set:minas,{{ realms_network_plan.regions.minas_tirith.primary | regex_replace('0/24$', '100') }},{{ realms_network_plan.regions.minas_tirith.primary | regex_replace('0/24$', '199') }},255.255.255.0,12h
-      dhcp-option=tag:minas,option:router,{{ realms_machines['realms-router'].interfaces[0].address.split('/')[0] }}
+      dhcp-range=set:minas,{{ realms_minas_dhcp_start }},{{ realms_minas_dhcp_end }},255.255.255.0,12h
+      dhcp-option=tag:minas,option:router,{{ realms_minas_router }}
       # The Shire pool requires an instructor-enabled relay for future client VMs.
-      dhcp-range=set:shire,{{ realms_network_plan.regions.shire.users | regex_replace('0/24$', '100') }},{{ realms_network_plan.regions.shire.users | regex_replace('0/24$', '199') }},255.255.255.0,12h
-      dhcp-option=tag:shire,option:router,{{ realms_machines['realms-router'].interfaces[1].address.split('/')[0] }}
+      dhcp-range=set:shire,{{ realms_shire_dhcp_start }},{{ realms_shire_dhcp_end }},255.255.255.0,12h
+      dhcp-option=tag:shire,option:router,{{ realms_shire_router }}
   notify: Restart dnsmasq

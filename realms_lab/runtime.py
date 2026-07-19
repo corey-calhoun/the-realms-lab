@@ -50,7 +50,8 @@ def write_task_checklist(root: Path, lab: dict[str, Any], mode: str) -> Path:
     lines = [
         f"# {lab.get('name', 'The Realms Lab')} — {mode.title()} Mode Tasks",
         "",
-        "Complete and document each assigned item. Validation reports progress but does not fix it.",
+        "Complete and document each assigned item. Validation reports progress "
+        "but does not fix it.",
         "",
         *[f"- [ ] {name.replace('_', ' ')}" for name in required],
         "",

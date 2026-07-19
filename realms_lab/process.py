@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import subprocess
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -59,6 +60,7 @@ class CommandRunner:
             stream.write(redact(record))
             if not record.endswith("\n"):
                 stream.write("\n")
+        logging.getLogger("realms").debug(redact(record).rstrip())
         result = CommandResult(
             tuple(argv), completed.returncode, completed.stdout, completed.stderr
         )

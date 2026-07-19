@@ -139,8 +139,7 @@ def isolate(root: Path, runner: CommandRunner, *, force: bool, non_interactive: 
             unreachable.append(address)
     if unreachable:
         raise RuntimeError(
-            "NAT was removed, but host-only SSH validation failed for: "
-            + ", ".join(unreachable)
+            "NAT was removed, but host-only SSH validation failed for: " + ", ".join(unreachable)
         )
     marker = RuntimePaths(root).state / "isolated"
     marker.write_text("NAT adapter 1 disabled\n", encoding="utf-8")

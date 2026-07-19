@@ -229,7 +229,8 @@ def run_preflight(facts: HostFacts, lab: str, management_cidr: str) -> Preflight
         checks.append(
             Check(
                 CheckStatus.WARNING,
-                f"Host already uses common lab ports: {ports}; verify services bind only to host IPs",
+                f"Host already uses common lab ports: {ports}; "
+                "verify services bind only to host IPs",
             )
         )
     else:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+import re
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
@@ -54,6 +55,37 @@ def validate_networks(networks: dict[str, str]) -> None:
                     f"Networks overlap: {name} ({network}) and {other_name} ({other})"
                 )
         parsed.append((name, network))
+
+
+def validate_macs(machines: dict[str, Any]) -> None:
+    """Require unique, locally administered unicast MACs across all adapters."""
+    seen: dict[str, str] = {}
+    for machine_name, machine in machines.items():
+        entries = [
+            ("nat", machine.get("nat_mac")),
+            ("management", machine.get("mac")),
+            *[
+                (f"interface-{index}", interface.get("mac"))
+                for index, interface in enumerate(machine.get("interfaces", []), start=1)
+            ],
+        ]
+        for adapter_name, value in entries:
+            if value is None:
+                continue
+            mac = str(value).upper()
+            if not re.fullmatch(r"[0-9A-F]{12}", mac):
+                raise ConfigError(f"Invalid MAC for {machine_name}/{adapter_name}: {value}")
+            first_octet = int(mac[:2], 16)
+            if first_octet & 1 or not first_octet & 2:
+                raise ConfigError(
+                    f"MAC must be locally administered unicast for "
+                    f"{machine_name}/{adapter_name}: {value}"
+                )
+            if mac in seen:
+                raise ConfigError(
+                    f"duplicate MAC for {machine_name}/{adapter_name}; already used by {seen[mac]}"
+                )
+            seen[mac] = f"{machine_name}/{adapter_name}"
 
 
 def load_project_config(
@@ -109,4 +141,5 @@ def load_project_config(
     validate_networks(
         {name: cidr for name, cidr in topology_networks.items() if isinstance(cidr, str)}
     )
+    validate_macs(merged.get("machines", {}))
     return merged
