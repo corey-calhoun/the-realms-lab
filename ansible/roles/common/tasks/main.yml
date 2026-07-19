@@ -1,0 +1,39 @@
+---
+- name: Set deterministic hostname
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+
+- name: Install common administration packages
+  ansible.builtin.apt:
+    name: [curl, dnsutils, iproute2, net-tools, rsyslog]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Install persistent regional routes
+  ansible.builtin.template:
+    src: realms-routes.service.j2
+    dest: /etc/systemd/system/realms-routes.service
+    mode: "0644"
+  when:
+    - realms_gateway is defined and realms_gateway
+    - realms_mode != 'build'
+  notify: Restart realms routes
+
+- name: Create systemd-resolved override directory
+  ansible.builtin.file:
+    path: /etc/systemd/resolved.conf.d
+    state: directory
+    mode: "0755"
+  when: realms_mode == 'complete'
+
+- name: Route the lab DNS suffix to Minas Core
+  ansible.builtin.copy:
+    dest: /etc/systemd/resolved.conf.d/realms.conf
+    mode: "0644"
+    content: |
+      [Resolve]
+      DNS={{ realms_machines['minas-core'].interfaces[0].address.split('/')[0] }}
+      Domains=~realms.test
+  notify: Restart systemd resolved
+  when: realms_mode == 'complete'

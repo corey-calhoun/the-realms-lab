@@ -1,0 +1,10 @@
+---
+- name: Record guest-side validation facts
+  ansible.builtin.copy:
+    dest: /var/lib/realms-validation.txt
+    mode: "0644"
+    content: |
+      host={{ inventory_hostname }}
+      role={{ realms_role }}
+      region={{ realms_region }}
+      configured=true

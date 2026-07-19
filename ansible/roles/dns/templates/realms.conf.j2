@@ -1,0 +1,10 @@
+domain=realms.test
+local=/realms.test/
+expand-hosts
+listen-address={{ realms_machines['minas-core'].interfaces[0].address.split('/')[0] }}
+bind-dynamic
+log-queries
+log-facility=/var/log/dnsmasq-realms.log
+host-record=realms-router.realms.test,{{ realms_machines['realms-router'].interfaces[0].address.split('/')[0] }}
+host-record=minas-core.realms.test,{{ realms_machines['minas-core'].interfaces[0].address.split('/')[0] }}
+host-record=shire-server.realms.test,{{ realms_machines['shire-server'].interfaces[0].address.split('/')[0] }}

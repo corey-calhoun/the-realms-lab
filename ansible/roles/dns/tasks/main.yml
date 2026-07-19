@@ -1,0 +1,12 @@
+---
+- name: Install dnsmasq DNS service
+  ansible.builtin.apt:
+    name: dnsmasq
+    state: present
+
+- name: Install Realms DNS configuration
+  ansible.builtin.template:
+    src: realms.conf.j2
+    dest: /etc/dnsmasq.d/realms.conf
+    mode: "0644"
+  notify: Restart dnsmasq

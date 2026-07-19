@@ -1,0 +1,46 @@
+# frozen_string_literal: true
+# The Realms Lab VirtualBox provider. Public/bridged networking is intentionally unsupported.
+require "yaml"
+
+runtime_path = ENV.fetch("REALMS_RUNTIME", File.expand_path("../../.build/runtime.yml", __dir__))
+abort "Runtime configuration not found: #{runtime_path}. Run ./realms deploy." unless File.file?(runtime_path)
+runtime = YAML.safe_load(File.read(runtime_path), permitted_classes: [], aliases: false)
+abort "Unsafe runtime requested bridged networking" if runtime.dig("safety", "allow_bridged")
+abort "Unsafe runtime requested forwarded ports" if runtime.dig("safety", "allow_forwarded_ports")
+
+lab = runtime.fetch("lab")
+machines = runtime.fetch("machines")
+box_name = lab.fetch("box").fetch("name")
+box_version = lab.dig("box", "version")
+
+Vagrant.configure("2") do |config|
+  config.vm.box = box_name
+  config.vm.box_version = box_version if box_version && !box_version.empty?
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+  config.ssh.insert_key = true
+
+  machines.each do |name, machine|
+    config.vm.define name do |node|
+      node.vm.hostname = machine.fetch("hostname", name)
+      node.vm.network "private_network", ip: machine.fetch("management_ip"), auto_config: true
+      Array(machine["interfaces"]).each do |interface|
+        address = interface.fetch("address").split("/").first
+        node.vm.network "private_network", ip: address,
+                        virtualbox__intnet: interface.fetch("network"),
+                        auto_config: runtime.fetch("mode") != "build"
+      end
+      node.vm.provider "virtualbox" do |vb|
+        vb.name = "#{lab.fetch('id')}-#{name}"
+        vb.memory = Integer(machine.fetch("memory_mib"))
+        vb.cpus = Integer(machine.fetch("cpus"))
+        vb.linked_clone = false
+        vb.customize ["modifyvm", :id, "--description", "The Realms Lab isolated training VM"]
+        vb.customize ["modifyvm", :id, "--macaddress2", machine.fetch("mac")] if machine["mac"]
+        Array(machine["interfaces"]).each_with_index do |interface, index|
+          adapter = index + 3
+          vb.customize ["modifyvm", :id, "--macaddress#{adapter}", interface.fetch("mac")] if interface["mac"]
+        end
+      end
+    end
+  end
+end
