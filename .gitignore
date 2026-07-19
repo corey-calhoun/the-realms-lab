@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Realms Lab local runtime and secrets
+.build/
+.logs/
+.state/
+.local/
+.vagrant/
+*.box
+
+# Local overrides and credentials
+config/classroom.yml
+**/realms-credentials.txt
+*.vault-password
+*.secret.yml
+.env
+.env.*
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
