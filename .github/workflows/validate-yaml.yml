@@ -1,0 +1,17 @@
+name: Validate configuration
+"on":
+  push:
+    paths: ["config/**", "labs/**", "providers/**", "ansible/**", "tests/test_configs.py"]
+  pull_request:
+    paths: ["config/**", "labs/**", "providers/**", "ansible/**", "tests/test_configs.py"]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -m pip install -e '.[dev]'
+      - run: pytest tests/test_configs.py -q

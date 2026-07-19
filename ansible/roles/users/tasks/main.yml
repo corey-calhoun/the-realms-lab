@@ -1,0 +1,45 @@
+---
+- name: Create declared regional groups
+  ansible.builtin.group:
+    name: "{{ item }}"
+    state: present
+  loop: >-
+    {{ realms_users | selectattr('region', 'equalto', realms_region)
+    | map(attribute='groups') | flatten | unique | list }}
+  when: realms_users is defined
+
+- name: Create enabled regional training accounts
+  ansible.builtin.user:
+    name: "{{ item.username }}"
+    comment: "{{ item.display_name }}"
+    shell: "{{ item.shell | default('/bin/bash') if item.ssh_enabled else '/usr/sbin/nologin' }}"
+    groups: "{{ item.groups | join(',') }}"
+    append: true
+    password: "{{ realms_password_hashes[item.username] }}"
+    create_home: true
+    state: present
+  loop: >-
+    {{ realms_users | selectattr('region', 'equalto', realms_region)
+    | selectattr('account_enabled') | list }}
+  when: realms_users is defined and realms_password_hashes is defined
+  no_log: true
+
+- name: Enable password SSH for declared isolated training accounts
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/90-realms-training.conf
+    mode: "0644"
+    content: |
+      # The lab is isolated. Disable this override before connecting to other networks.
+      PasswordAuthentication yes
+  notify: Restart ssh
+
+- name: Grant declared regional sudo access
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/realms-{{ item.username | replace('.', '-') }}"
+    content: "{{ item.username }} ALL=(ALL) ALL\n"
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+  loop: >-
+    {{ realms_users | selectattr('region', 'equalto', realms_region)
+    | selectattr('sudo_enabled') | list }}
+  when: realms_users is defined

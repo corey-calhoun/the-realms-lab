@@ -1,0 +1,8 @@
+virtualbox_networks:
+  management:
+    type: hostonly
+    cidr: 192.168.56.0/24
+  realms-micro-minas: {type: intnet, cidr: 10.10.10.0/24}
+  realms-micro-shire: {type: intnet, cidr: 10.20.10.0/24}
+  realms-light-rohan: {type: intnet, cidr: 10.30.10.0/24}
+  realms-light-watchtower: {type: intnet, cidr: 10.40.10.0/24}

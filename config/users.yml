@@ -1,0 +1,74 @@
+users:
+  - username: mt.admin
+    display_name: Minas Tirith Administrator
+    region: minas_tirith
+    role: regional_admin
+    groups: [minas_staff, regional_admins]
+    shell: /bin/bash
+    home: /home/mt.admin
+    account_enabled: true
+    password_policy: generated
+    ssh_enabled: true
+    sudo_enabled: true
+    service_access: [samba, web]
+    training_notes: Administrative training identity; lab use only.
+  - username: mt.employee
+    display_name: Minas Tirith Employee
+    region: minas_tirith
+    role: employee
+    groups: [minas_staff]
+    shell: /bin/bash
+    home: /home/mt.employee
+    account_enabled: true
+    password_policy: generated
+    ssh_enabled: true
+    sudo_enabled: false
+    service_access: [samba, web]
+  - username: mt.contractor
+    display_name: Minas Tirith Contractor
+    region: minas_tirith
+    role: contractor
+    groups: [minas_contractors]
+    shell: /bin/bash
+    home: /home/mt.contractor
+    account_enabled: true
+    password_policy: generated
+    ssh_enabled: false
+    sudo_enabled: false
+    service_access: [web]
+  - username: shire.admin
+    display_name: Shire Administrator
+    region: shire
+    role: regional_admin
+    groups: [shire_staff, regional_admins]
+    shell: /bin/bash
+    home: /home/shire.admin
+    account_enabled: true
+    password_policy: generated
+    ssh_enabled: true
+    sudo_enabled: true
+    service_access: [samba, web]
+  - username: shire.employee
+    display_name: Shire Employee
+    region: shire
+    role: employee
+    groups: [shire_staff]
+    shell: /bin/bash
+    home: /home/shire.employee
+    account_enabled: true
+    password_policy: generated
+    ssh_enabled: true
+    sudo_enabled: false
+    service_access: [samba, web]
+  - username: shire.guest
+    display_name: Shire Guest
+    region: shire
+    role: guest
+    groups: [shire_guests]
+    shell: /bin/bash
+    home: /home/shire.guest
+    account_enabled: true
+    password_policy: generated
+    ssh_enabled: false
+    sudo_enabled: false
+    service_access: [web]

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["users"],
+  "properties": {
+    "users": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["username", "display_name", "region", "role", "groups", "shell", "account_enabled", "password_policy", "ssh_enabled", "sudo_enabled"],
+        "properties": {
+          "username": {"type": "string", "pattern": "^[a-z][a-z0-9.-]{1,31}$"},
+          "display_name": {"type": "string"},
+          "region": {"type": "string"},
+          "role": {"type": "string"},
+          "groups": {"type": "array", "items": {"type": "string"}},
+          "shell": {"type": "string", "pattern": "^/"},
+          "account_enabled": {"type": "boolean"},
+          "password_policy": {"enum": ["generated"]},
+          "ssh_enabled": {"type": "boolean"},
+          "sudo_enabled": {"type": "boolean"}
+        },
+        "not": {"required": ["password"]}
+      }
+    }
+  }
+}

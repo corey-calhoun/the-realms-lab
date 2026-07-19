@@ -1,0 +1,25 @@
+network_plan:
+  management: 192.168.56.0/24
+  wan_transit: 172.16.0.0/16
+  regions:
+    minas_tirith:
+      summary: 10.10.0.0/16
+      primary: 10.10.10.0/24
+      management: 10.10.20.0/24
+      servers: 10.10.30.0/24
+    shire:
+      summary: 10.20.0.0/16
+      users: 10.20.10.0/24
+      services: 10.20.20.0/24
+    rohan:
+      summary: 10.30.0.0/16
+      users: 10.30.10.0/24
+      services: 10.30.20.0/24
+    watchtower:
+      summary: 10.40.0.0/16
+      administration: 10.40.10.0/24
+      monitoring: 10.40.20.0/24
+    rivendell: {summary: 10.50.0.0/16, future: true}
+    isengard: {summary: 10.60.0.0/16, future: true}
+    mirkwood: {summary: 10.70.0.0/16, future: true}
+    mordor: {summary: 10.80.0.0/16, future: true, restricted: true}

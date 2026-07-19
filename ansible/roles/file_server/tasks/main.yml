@@ -1,0 +1,48 @@
+---
+- name: Install Samba file services
+  ansible.builtin.apt:
+    name: samba
+    state: present
+
+- name: Create regional share directories
+  ansible.builtin.file:
+    path: "/srv/realms/{{ item }}"
+    state: directory
+    owner: root
+    group: "{{ 'shire_staff' if realms_region == 'shire' else 'minas_staff' }}"
+    mode: "{{ '0775' if item == 'public' else '0770' }}"
+  loop: [public, restricted]
+
+- name: Publish harmless fictional inventory data
+  ansible.builtin.template:
+    src: inventory.txt.j2
+    dest: /srv/realms/public/regional-inventory.txt
+    mode: "0644"
+
+- name: Configure Realms Samba shares
+  ansible.builtin.blockinfile:
+    path: /etc/samba/smb.conf
+    marker: "; {mark} THE REALMS LAB"
+    block: |
+      [regional-public]
+        path = /srv/realms/public
+        read only = yes
+        guest ok = yes
+      [regional-restricted]
+        path = /srv/realms/restricted
+        read only = no
+        valid users = @{{ 'shire_staff' if realms_region == 'shire' else 'minas_staff' }}
+  notify: Restart smbd
+
+- name: Create Samba identities for declared regional users
+  ansible.builtin.command:
+    cmd: "smbpasswd -s -a {{ item.username }}"
+    stdin: "{{ realms_passwords[item.username] }}\n{{ realms_passwords[item.username] }}\n"
+  loop: >-
+    {{ realms_users | selectattr('region', 'equalto', realms_region)
+    | selectattr('service_access', 'defined') | list }}
+  when:
+    - realms_passwords is defined
+    - "'samba' in item.service_access"
+  changed_when: true
+  no_log: true

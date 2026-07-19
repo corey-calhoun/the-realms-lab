@@ -1,0 +1,16 @@
+[Unit]
+Description=The Realms Lab inter-region static routes
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+{% if realms_region == 'minas_tirith' %}
+ExecStart=/usr/sbin/ip route replace {{ realms_network_plan.regions.shire.summary }} via {{ realms_gateway }}
+{% elif realms_region == 'shire' %}
+ExecStart=/usr/sbin/ip route replace {{ realms_network_plan.regions.minas_tirith.summary }} via {{ realms_gateway }}
+{% endif %}
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,20 @@
+#!/usr/sbin/nft -f
+flush ruleset
+table inet realms_filter {
+  chain input { type filter hook input priority 0; policy accept; }
+  chain forward {
+    type filter hook forward priority 0; policy drop;
+    ct state established,related accept
+    ip saddr {{ realms_network_plan.regions.minas_tirith.summary }} ip daddr {{ realms_network_plan.regions.shire.summary }} accept
+    ip saddr {{ realms_network_plan.regions.shire.summary }} ip daddr {{ realms_network_plan.regions.minas_tirith.summary }} accept
+    ip saddr { {{ realms_network_plan.regions.minas_tirith.summary }}, {{ realms_network_plan.regions.shire.summary }} } ip daddr != { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } accept
+    log prefix "realms-forward-drop " flags all counter drop
+  }
+  chain output { type filter hook output priority 0; policy accept; }
+}
+table ip realms_nat {
+  chain postrouting {
+    type nat hook postrouting priority 100; policy accept;
+    ip saddr { {{ realms_network_plan.regions.minas_tirith.summary }}, {{ realms_network_plan.regions.shire.summary }} } ip daddr != { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } masquerade
+  }
+}

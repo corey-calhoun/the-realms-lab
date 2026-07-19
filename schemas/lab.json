@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["lab"],
+  "properties": {
+    "lab": {
+      "type": "object",
+      "required": ["id", "name", "status", "provider", "regions", "resources", "box", "tasks"],
+      "properties": {
+        "id": {"enum": ["realms-micro", "realms-light"]},
+        "name": {"type": "string", "minLength": 1},
+        "status": {"enum": ["supported", "preview"]},
+        "provider": {"const": "virtualbox"},
+        "regions": {"type": "array", "minItems": 2, "items": {"type": "string"}, "uniqueItems": true},
+        "resources": {
+          "type": "object",
+          "required": ["minimum_host_ram_gib", "minimum_free_disk_gib", "minimum_cpu_cores", "estimated_vm_ram_mib", "estimated_disk_gib"],
+          "additionalProperties": {"type": ["integer", "number"]}
+        },
+        "box": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string", "minLength": 1}}},
+        "tasks": {"type": "object", "required": ["build", "guided", "complete"]}
+      }
+    }
+  },
+  "additionalProperties": false
+}

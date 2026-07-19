@@ -1,0 +1,37 @@
+machines:
+  realms-router:
+    hostname: realms-router
+    role: router
+    region: core
+    memory_mib: 512
+    cpus: 1
+    management_ip: 192.168.56.10
+    nat_mac: "020000101000"
+    mac: "020000101001"
+    interfaces:
+      - {network: realms-micro-minas, address: 10.10.10.1/24, mac: "020000101002"}
+      - {network: realms-micro-shire, address: 10.20.10.1/24, mac: "020000101003"}
+  minas-core:
+    hostname: minas-core
+    role: core_services
+    region: minas_tirith
+    memory_mib: 1024
+    cpus: 1
+    management_ip: 192.168.56.11
+    nat_mac: "020000101100"
+    mac: "020000101101"
+    gateway: 10.10.10.1
+    interfaces:
+      - {network: realms-micro-minas, address: 10.10.10.10/24, mac: "020000101102"}
+  shire-server:
+    hostname: shire-server
+    role: branch_services
+    region: shire
+    memory_mib: 768
+    cpus: 1
+    management_ip: 192.168.56.12
+    nat_mac: "020000101200"
+    mac: "020000101201"
+    gateway: 10.20.10.1
+    interfaces:
+      - {network: realms-micro-shire, address: 10.20.10.10/24, mac: "020000101202"}

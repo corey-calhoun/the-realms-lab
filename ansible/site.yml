@@ -1,0 +1,37 @@
+---
+- name: Configure common Realms Lab baseline
+  hosts: all
+  become: true
+  roles:
+    - {role: common, tags: [common]}
+    - {role: users, tags: [users]}
+    - {role: logging, tags: [logging]}
+
+- name: Configure routing and firewall boundary
+  hosts: routers
+  become: true
+  roles:
+    - {role: router, tags: [router]}
+    - {role: firewall, tags: [firewall]}
+
+- name: Configure central services
+  hosts: minas_core
+  become: true
+  roles:
+    - {role: dns, tags: [dns]}
+    - {role: dhcp, tags: [dhcp]}
+    - {role: file_server, tags: [file_server]}
+    - {role: web_server, tags: [web_server]}
+
+- name: Configure regional services
+  hosts: branch_servers
+  become: true
+  roles:
+    - {role: file_server, tags: [file_server]}
+    - {role: web_server, tags: [web_server]}
+
+- name: Run guest-side validation probes
+  hosts: all
+  become: true
+  roles:
+    - {role: validation, tags: [validation]}

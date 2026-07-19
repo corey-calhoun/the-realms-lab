@@ -1,0 +1,43 @@
+project:
+  name: The Realms Lab
+  version: 0.1.0
+  domain: realms.test
+safety:
+  isolated_by_default: true
+  allow_bridged: false
+  allow_public_addresses: false
+  allow_port_forwarding: false
+  outbound_nat_during_provisioning: true
+credentials:
+  output: .build/credentials/realms-credentials.txt
+  length: 20
+  predictable_password: null
+runtime:
+  build_dir: .build
+  log_dir: .logs
+  state_dir: .state
+  local_dir: .local
+preflight:
+  python_minimum: "3.11"
+  virtualbox_minimum: "7.0"
+  critical_free_disk_gib: 55
+  management_port_checks: [22, 53, 67, 80, 445]
+modes:
+  build:
+    implemented: true
+    description: VMs and management access; student networking tasks remain.
+  guided:
+    implemented: true
+    description: Core infrastructure plus instructor-selected automation.
+  complete:
+    implemented: true
+    description: Full v0.1 Linux network configuration.
+  identity:
+    implemented: false
+    description: Future centralized identity and Active Directory mode.
+  security:
+    implemented: false
+    description: Future monitoring, policies, and controlled weaknesses.
+  challenge:
+    implemented: false
+    description: Future discovery-oriented mode with hidden architecture.

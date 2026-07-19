@@ -1,0 +1,43 @@
+lab_user_regions: [minas_tirith, shire, rohan, watchtower]
+user_source: config/users.yml
+additional_users:
+  - username: rohan.admin
+    display_name: Rohan Administrator
+    region: rohan
+    role: regional_admin
+    groups: [rohan_staff, regional_admins]
+    shell: /bin/bash
+    account_enabled: true
+    password_policy: generated
+    ssh_enabled: true
+    sudo_enabled: true
+  - username: rohan.employee
+    display_name: Rohan Employee
+    region: rohan
+    role: employee
+    groups: [rohan_staff]
+    shell: /bin/bash
+    account_enabled: true
+    password_policy: generated
+    ssh_enabled: true
+    sudo_enabled: false
+  - username: watch.admin
+    display_name: Watchtower Administrator
+    region: watchtower
+    role: it_admin
+    groups: [watch_staff, it_admins]
+    shell: /bin/bash
+    account_enabled: true
+    password_policy: generated
+    ssh_enabled: true
+    sudo_enabled: true
+  - username: watch.analyst
+    display_name: Watchtower Analyst
+    region: watchtower
+    role: analyst
+    groups: [watch_staff, analysts]
+    shell: /bin/bash
+    account_enabled: true
+    password_policy: generated
+    ssh_enabled: true
+    sudo_enabled: false

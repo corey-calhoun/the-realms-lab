@@ -1,0 +1,17 @@
+validation:
+  networking:
+    - {id: vm-router-running, kind: vm_running, target: realms-router}
+    - {id: vm-minas-running, kind: vm_running, target: minas-core}
+    - {id: vm-shire-running, kind: vm_running, target: shire-server}
+    - {id: forwarding-enabled, kind: sysctl, target: realms-router, key: net.ipv4.ip_forward, expected: "1"}
+    - {id: minas-to-shire, kind: ping, source: minas-core, target: 10.20.10.10, permitted: true}
+    - {id: dns-shire, kind: dns, source: minas-core, query: shire-server.realms.test, expected: 10.20.10.10}
+  services:
+    - {id: dns-active, kind: service, target: minas-core, service: dnsmasq}
+    - {id: dhcp-active, kind: service, target: minas-core, service: dnsmasq}
+    - {id: web-shire, kind: http, source: minas-core, target: "http://10.20.10.10/"}
+    - {id: samba-minas, kind: port, source: shire-server, target: 10.10.10.10, port: 445}
+  users:
+    - {id: shire-admin, kind: account, target: shire-server, username: shire.admin}
+  security:
+    - {id: firewall-active, kind: service, target: realms-router, service: nftables}
