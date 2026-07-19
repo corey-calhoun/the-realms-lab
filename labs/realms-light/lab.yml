@@ -13,8 +13,20 @@ lab:
     minimum_cpu_threads: 8
     estimated_vm_ram_mib: 6656
     estimated_disk_gib: 150
-  box: {name: bento/ubuntu-24.04, version: null, estimated_download_gib: 1.2}
+  box:
+    name: bento/ubuntu-24.04
+    version: null
+    estimated_download_gib: 1.2
   tasks:
-    build: {routing: {automated: false, student_required: true}, dns: {automated: false, student_required: true}, users: {automated: true, student_required: false}}
-    guided: {routing: {automated: true, student_required: false}, dns: {automated: false, student_required: true}, users: {automated: true, student_required: false}}
-    complete: {routing: {automated: true, student_required: false}, dns: {automated: true, student_required: false}, users: {automated: true, student_required: false}}
+    build:
+      routing: {automated: false, student_required: true}
+      dns: {automated: false, student_required: true}
+      users: {automated: true, student_required: false}
+    guided:
+      routing: {automated: true, student_required: false}
+      dns: {automated: false, student_required: true}
+      users: {automated: true, student_required: false}
+    complete:
+      routing: {automated: true, student_required: false}
+      dns: {automated: true, student_required: false}
+      users: {automated: true, student_required: false}
