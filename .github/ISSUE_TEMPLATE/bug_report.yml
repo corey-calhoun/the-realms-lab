@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a reproducible defect without credentials or student data.
+body:
+  - type: markdown
+    attributes: {value: "Do not include credentials. Security isolation issues should use private reporting."}
+  - type: input
+    id: version
+    attributes: {label: Version or commit}
+    validations: {required: true}
+  - type: textarea
+    id: environment
+    attributes: {label: Host OS and tool versions}
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes: {label: Reproduction steps and sanitized log path/output}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: Expected versus actual behavior}
+    validations: {required: true}

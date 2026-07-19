@@ -1,0 +1,20 @@
+name: Lint
+"on":
+  push:
+    branches: [main, develop]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: python -m pip install -e '.[dev]'
+      - run: ruff format --check realms_lab tests
+      - run: ruff check realms_lab tests
+      - run: yamllint config labs providers ansible .github/workflows
+      - uses: DavidAnson/markdownlint-cli2-action@v19
+        with: {globs: "**/*.md"}

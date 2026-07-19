@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["machines"],
+  "properties": {
+    "machines": {
+      "type": "object",
+      "minProperties": 3,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["role", "region", "memory_mib", "cpus", "management_ip"],
+        "properties": {
+          "role": {"type": "string", "minLength": 1},
+          "region": {"type": "string", "minLength": 1},
+          "memory_mib": {"type": "integer", "minimum": 256},
+          "cpus": {"type": "integer", "minimum": 1, "maximum": 16},
+          "management_ip": {"type": "string", "format": "ipv4"},
+          "interfaces": {"type": "array"}
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}
